@@ -1,5 +1,7 @@
 const crudRepository = require('./crud-repository');
 const { Op } = require('sequelize');
+const db = require('../models');
+const { addRowLockOnFlight } = require('../repositories/query');
 
 const { Flights, Airplanes, Airports } = require('../models');
 
@@ -45,15 +47,17 @@ class FlightRepository extends crudRepository {
     }
 
     async updateFlightSeats(flightId, seats , dec = true){
+        const transaction = await db.sequelize.transaction();
+        await db.sequelize.query(addRowLockOnFlight(flightId));
         const flight = await Flights.findByPk(flightId);
         if (!flight) {
             return null;
         }
 
         if (dec === true) {
-            await flight.decrement('totalSeats', { by: seats });
+            await flight.decrement('totalSeats', { by: seats } ,{transaction: transaction});
         } else {
-            await flight.increment('totalSeats', { by: seats });
+            await flight.increment('totalSeats', { by: seats }, {transaction: transaction});
         }
 
         await flight.reload();
