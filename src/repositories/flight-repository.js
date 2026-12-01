@@ -48,20 +48,27 @@ class FlightRepository extends crudRepository {
 
     async updateFlightSeats(flightId, seats , dec = true){
         const transaction = await db.sequelize.transaction();
-        await db.sequelize.query(addRowLockOnFlight(flightId));
-        const flight = await Flights.findByPk(flightId);
-        if (!flight) {
-            return null;
-        }
+        try {
+            await db.sequelize.query(addRowLockOnFlight(flightId), { transaction });
+            const flight = await Flights.findByPk(flightId, { transaction });
+            if (!flight) {
+                await transaction.rollback();
+                return null;
+            }
 
-        if (dec === true) {
-            await flight.decrement('totalSeats', { by: seats } ,{transaction: transaction});
-        } else {
-            await flight.increment('totalSeats', { by: seats }, {transaction: transaction});
-        }
+            if (dec === true) {
+                await flight.decrement('totalSeats', { by: seats, transaction });
+            } else {
+                await flight.increment('totalSeats', { by: seats, transaction });
+            }
 
-        await flight.reload();
-        return flight;
+            await flight.reload({ transaction });
+            await transaction.commit();
+            return flight;
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
     }
 
 }
