@@ -4,7 +4,7 @@ A backend for an airline booking system, built as **two Node.js services** that 
 
 | Service | Repo | Job |
 |---|---|---|
-| **Flight Service** (this repo) | [airline-booking-system-backend](https://github.com/vedantpatel901/airline-booking-system-backend) | Cities, airports, airplanes, flights, seat inventory |
+| **Flight Service** (this repo) | [airline-booking-system-backend](https://github.com/vedantpatel901/airline-booking-system-backend) | Cities, airports, airplanes, flights, and available-seat counts |
 | **Booking Service** | [Flight-Booking-services](https://github.com/vedantpatel901/Flight-Booking-services) | Creating bookings, payment check, cancellation, auto-expiry |
 
 **Tech stack:** Node.js, Express.js, MySQL, Sequelize ORM (with migrations), REST APIs, Postman
@@ -36,8 +36,10 @@ Each service has its own database. The Booking Service never touches flight data
   - total seats cannot exceed the airplane's capacity
   - the same airplane cannot be scheduled for overlapping times
 - Flight search filters: departure airport, arrival airport, departure date, min/max price
-- Seat update endpoint (decrease on booking, increase on cancellation), used by the Booking Service
+- Flight seat-count endpoint (decrease on booking, increase on cancellation), used by the Booking Service
 - Centralised error handling with a custom `AppError` and proper HTTP status codes
+
+Seat updates modify the flight's `totalSeats` counter. The seat schema exists, but per-seat inventory is not exposed or used by the current API.
 
 ---
 
