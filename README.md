@@ -107,29 +107,33 @@ cd airline-booking-system-backend
 npm install
 ```
 
-1. Copy `.env.example` to `.env` and set `PORT=3000`.
-2. Create `src/config/config.json` (it is git-ignored) with your MySQL details:
-```json
-{
-  "development": {
-    "username": "YOUR_DB_USER",
-    "password": "YOUR_DB_PASSWORD",
-    "database": "YOUR_DB_NAME",
-    "host": "127.0.0.1",
-    "dialect": "mysql"
-  }
-}
-```
-3. Run migrations:
+1. Copy `.env.example` to `.env` and set the database values for your local MySQL instance. `.env` is git-ignored, so never commit real credentials.
+2. Run migrations:
 ```bash
-npx sequelize db:migrate
+npm run db:migrate
 ```
-4. Start the server:
+3. Start the server:
 ```bash
 npm run dev
 ```
 
 Then start the [Booking Service](https://github.com/vedantpatel901/Flight-Booking-services) on a different port.
+
+### Render + TiDB production configuration
+
+The app and Sequelize CLI read database settings from environment variables, so Render does not need a local `config.json` file. In the Render service's **Environment** settings, add:
+
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DB_HOST` | TiDB cluster hostname |
+| `DB_PORT` | TiDB cluster port (commonly `4000`) |
+| `DB_NAME` | TiDB database name |
+| `DB_USER` | TiDB username |
+| `DB_PASSWORD` | TiDB password |
+| `TIDB_ENABLE_SSL` | `true` |
+
+Keep the database credentials in Render's environment settings, not in source control. Production startup requires `TIDB_ENABLE_SSL=true`; the connection uses TLS 1.2 or newer and verifies the server certificate. To apply schema changes, run `npm run db:migrate` in the production environment before starting traffic.
 
 ---
 
