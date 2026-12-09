@@ -73,10 +73,9 @@ async function getFlight(req, res) {
             .status(statusCode)
             .json(response);
     }
-    next();
 }
 
-async function updateFlightSeats(req, res,next) {
+async function updateFlightSeats(req, res) {
     try {
         const flight = await FlightService.updateFlightSeats({
             flightId: req.params.id,
@@ -98,7 +97,6 @@ async function updateFlightSeats(req, res,next) {
             .status(statusCode)
             .json(response);
     }
-    next();
 }
 
 module.exports = {
