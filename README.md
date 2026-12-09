@@ -24,6 +24,18 @@ flowchart LR
 
 Each service has its own database. The Booking Service never touches flight data directly. It calls the Flight Service API to read flight details and to reduce or restore seats.
 
+## 🚀 Live Deployment
+
+The Flight Service is deployed on Render and uses a TiDB Cloud database:
+
+| Resource | URL / details |
+|---|---|
+| Flight Service | [https://airline-booking-system-backend.onrender.com](https://airline-booking-system-backend.onrender.com) |
+| API health check | [https://airline-booking-system-backend.onrender.com/api/v1/info](https://airline-booking-system-backend.onrender.com/api/v1/info) |
+| Database | TiDB Cloud (MySQL-compatible) |
+
+The health-check endpoint responds with HTTP 200 and confirms that the API is responding.
+
 ---
 
 ## ✨ Features (this service)
@@ -45,7 +57,9 @@ Seat updates modify the flight's `totalSeats` counter. The seat schema exists, b
 
 ## 🔌 API Endpoints
 
-Base URL: `http://localhost:3000/api/v1`
+Local base URL: `http://localhost:3000/api/v1`
+
+Production base URL: `https://airline-booking-system-backend.onrender.com/api/v1`
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -147,7 +161,7 @@ Keep the database credentials in Render's environment settings, not in source co
 | Real payment gateway | ⏳ Not yet |
 | User authentication | ⏳ Not yet (`userId` is sent in the request body) |
 | Automated tests | ⏳ Not yet |
-| Live deployment | ⏳ Not yet |
+| Live deployment (Render + TiDB Cloud) | ✅ Live |
 
 ---
 
